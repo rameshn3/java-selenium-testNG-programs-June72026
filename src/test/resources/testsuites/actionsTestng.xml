@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <suite name="first zkdemo test">
     <test name="zkdemotest">
-    <groups>
-        <run>
-        <include name="smoke"/>
-        <exclude name="regression"/>
-
-    </run>
-    </groups>
+   <parameter name="browser" value="chrome"/>
         <classes>
-            <class name="testngPrograms.ZKDemoTest"/>
+            <class name="testngPrograms.ActonsDemo"/>
 
         </classes>
 

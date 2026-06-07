@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<suite name="first zkdemo test">
+    <test name="zkdemotest">
+    <groups>
+        <run>
+        <include name="smoke"/>
+        <exclude name="regression"/>
+
+    </run>
+    </groups>
+        <classes>
+            <class name="testngPrograms.ZKDemoTest"/>
+
+        </classes>
+
+    </test>
+
+
+
+</suite>

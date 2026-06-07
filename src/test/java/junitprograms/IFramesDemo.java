@@ -1,17 +1,17 @@
 package junitprograms;
 
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.Alert;
-import org.openqa.selenium.By;
-import org.openqa.selenium.NoSuchFrameException;
-import org.openqa.selenium.WebDriver;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-public class NestedFramesDemo {
+public class IFramesDemo {
 
     private static WebDriver driver=null;
     private static WebDriverWait wait= null;
@@ -47,34 +47,41 @@ public class NestedFramesDemo {
 
 
     @Test
-    public void frameTest() throws InterruptedException {
+    public void iframeTest() throws InterruptedException {
 
-        //click on 'nested frames link' button
-        driver.findElement(By.xpath("//a[normalize-space()='Nested Frames']")).click();
+        //click on 'iframes' link
+        driver.findElement(By.xpath("//a[normalize-space()='iFrame']")).click();
 
-        wait.until(ExpectedConditions.urlContains("/nested_frames"));
+        wait.until(ExpectedConditions.urlContains("/iframe"));
 
+        //click on close button
+        driver.findElement(By.xpath("//button[contains(@class,'tox-notification__dismiss')]")).click();
 
         //switch to child frame
-        switchToFrame("frame-top", "frame-middle");
-        String middleTxt = driver.findElement(By.id("content")).getText();
-        Assertions.assertEquals(middleTxt,"MIDDLE");
+        switchToFrame(driver.findElement(By.id("mce_0_ifr")));
+        String bodyTxt = driver.findElement(By.cssSelector("#tinymce > p")).getText();
+        Assertions.assertEquals(bodyTxt,"Your content goes here.");
+
+        //navigate back to original position
+        driver.switchTo().defaultContent();
 
     }
 
 
-    private void switchToFrame(String ParentFrame, String ChildFrame) {
+    public void switchToFrame(WebElement frameElement) {
         try {
-            driver.switchTo().frame(ParentFrame).switchTo().frame(ChildFrame);
-            System.out.println("Navigated to innerframe with id " + ChildFrame
-                    + "which is present on frame with id" + ParentFrame);
+            if (frameElement.isDisplayed()) {
+                driver.switchTo().frame(frameElement);
+                System.out.println("Navigated to frame with element "+ frameElement);
+            } else {
+                System.out.println("Unable to navigate to frame with element "+ frameElement);
+            }
         } catch (NoSuchFrameException e) {
-            System.out.println("Unable to locate frame with id " + ParentFrame
-                    + " or " + ChildFrame + e.getStackTrace());
+            System.out.println("Unable to locate frame with element " + frameElement + e.getStackTrace());
+        } catch (StaleElementReferenceException e) {
+            System.out.println("Element with " + frameElement + "is not attached to the page document" + e.getStackTrace());
         } catch (Exception e) {
-            System.out.println("Unable to navigate to innerframe with id "
-                    + ChildFrame + "which is present on frame with id"
-                    + ParentFrame + e.getStackTrace());
+            System.out.println("Unable to navigate to frame with element " + frameElement + e.getStackTrace());
         }
     }
 

@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <suite name="first zkdemo test">
     <test name="zkdemotest">
-    <groups>
-        <run>
-        <include name="smoke"/>
-        <exclude name="regression"/>
-
-    </run>
-    </groups>
+    <parameter name="username" value="standard_user"/>
+        <parameter name="password" value="secret_sauce"/>
         <classes>
-            <class name="testngPrograms.ZKDemoTest"/>
+            <class name="testngPrograms.ParametersAndDependsOnMethodsTest"/>
 
         </classes>
 

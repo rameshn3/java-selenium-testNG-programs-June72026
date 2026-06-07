@@ -12,14 +12,19 @@ import org.testng.Assert;
 import org.testng.Reporter;
 import org.testng.annotations.*;
 
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.time.Duration;
+import java.util.List;
 
-public class ParametersAndDependsOnMethodsTest {
+public class BrokenLinksTest {
 
     private WebDriverWait wait=null;
     private WebDriver driver=null;
 
-    @Parameters({"browser"})
+
     @BeforeClass
     public void launchBrowser(@Optional("chrome") String browser){
         if(browser.equalsIgnoreCase("chrome")) {
@@ -41,52 +46,28 @@ public class ParametersAndDependsOnMethodsTest {
         wait = new WebDriverWait(driver,Duration.ofMillis(30000));
     }
 
-    @Test(alwaysRun = true)
+    @BeforeMethod(alwaysRun = true)
     public void openApplication(){
 
         //launch the application
-        driver.get("https://www.saucedemo.com/");
+        driver.get("https://testautomationpractice.blogspot.com/");
 
-        wait.until(ExpectedConditions.titleContains("Swag Labs"));
+        wait.until(ExpectedConditions.titleContains("Automation Testing Practice"));
 
     }
 
-    @Parameters({"username","password"})
-    @Test(dependsOnMethods = "launchBrowser")
-    public void loginTest(String username,String password) throws InterruptedException {
-        WebElement usernameField = driver.findElement(By.cssSelector("[data-test='username']"));
-        //clear the content in editbox
-        usernameField.clear();
-        //type the value
-        usernameField.sendKeys(username);
-        WebElement passwordField = driver.findElement(By.cssSelector("[data-test='password']"));
-        passwordField.clear();
-        passwordField.sendKeys(password);
-        driver.findElement(By.cssSelector("[data-test='login-button']")).click();
-        Thread.sleep(5000);
 
-            //validate invntory page
-            Reporter.log("validate invntory page",true);
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[normalize-space()='Products']")));
-            String titleProduct = driver.findElement(By.cssSelector("[data-test='title']")).getText();
-            Assert.assertEquals(titleProduct,"Products");
-            Reporter.log("Login Successful for  user "+username,true);
-    }
+    @Test
+    public void brokenLinksTest() throws InterruptedException, IOException {
+    Reporter.log("fetch all the links from webpage",true);
 
-@Test(dependsOnMethods = "loginTest")
-public void logoutTest(){
-    //click on hamburger menu
-    driver.findElement(By.cssSelector("#react-burger-menu-btn")).click();
-    //wait for the logout link
-    wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//a[normalize-space()='Logout']")));
-    //click on logout link
-    driver.findElement(By.xpath("//a[normalize-space()='Logout']")).click();
-    //validate the logout
+    List<WebElement> brokenlinksList = driver.findElements(By.tagName("a"));
+        for(WebElement link:brokenlinksList){
+            String url= link.getAttribute("href");
+            verifyLinks(url);
+        }
 
-    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@id='login-button']")));
-    //assert the saucdemo url
-    Assert.assertTrue(driver.getCurrentUrl().contains("saucedemo"));
-    Reporter.log("Logout Successful for  user",true);
+
 }
 
 
@@ -96,4 +77,35 @@ public void logoutTest(){
             driver.quit();
         }
     }
+
+    private static void verifyLinks(String url) throws IOException, IOException {
+        if (url == null || url.trim().isEmpty()) {
+            System.out.println("Skipping null or empty URL");
+            return;
+        }
+
+        // step1. Create object for URL class
+        URL ul = new URL(url);
+
+        // step2:
+        HttpURLConnection hc = (HttpURLConnection) ul.openConnection();
+
+        // step3 connect to the url
+        hc.connect();
+
+        // step4 - fetch the responseStatusCode & respmessage
+        int respCode = hc.getResponseCode();
+        // fetch respMessage
+        String respMsg = hc.getResponseMessage();
+        if (respCode == 200) {
+            System.out.println(url+ " link is working fine:" + respCode + " respMsg:" + respMsg);
+        } else if (respCode >= 400) {
+            System.out.println(url+ " link is broken/not working fine:" + respCode + " respMsg:" + respMsg);
+        }
+
+        // step5 -disconnect to the URL
+        hc.disconnect();
+    }
+
+
 }

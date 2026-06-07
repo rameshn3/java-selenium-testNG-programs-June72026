@@ -3,6 +3,7 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Reporter;
@@ -17,11 +18,11 @@ import java.time.Duration;
 import java.util.Date;
 
 
-public class ScrollAndTakeScreenshotTest {
+public class HighlightAndTypeWoSendKeys {
 
     private static WebDriverWait wait=null;
     private static WebDriver driver=null;
-
+    private WebDriverUtils utils=null;
 
     @BeforeClass
     public void launchBrowser(@Optional("chrome") String browser){
@@ -42,6 +43,8 @@ public class ScrollAndTakeScreenshotTest {
 
         //explicitwait
         wait = new WebDriverWait(driver,Duration.ofMillis(30000));
+
+        utils = new WebDriverUtils(driver);
     }
 
     @BeforeMethod(alwaysRun = true)
@@ -56,62 +59,26 @@ public class ScrollAndTakeScreenshotTest {
 
 
     @Test
-    public void scollCaptueScreenshotTest() throws InterruptedException, IOException {
-    Reporter.log("type the value",true);
-        WebElement searchEdibox = driver.findElement(By.id("twotabsearchtextbox"));
-        searchEdibox.clear();
-        searchEdibox.sendKeys("Iphone 17");
-        //Press ENTER key
-        searchEdibox.sendKeys(Keys.ENTER);
+    public void highlightAndTypeWoSendKeysTest() throws InterruptedException {
 
-        // submiting on the searchEditbox
-      //  searchEditbox.submit();
+        //create an object for Actions class
+        Actions act = new Actions(driver);
 
-        wait.until(ExpectedConditions.titleContains("Amazon.in : Iphone 17"));
-        wait.until(ExpectedConditions
-                .presenceOfElementLocated(By.xpath("//div[contains(@class,'s-breadcrumb')]/h2")));
+        //identify the search editbox
+        WebElement srch_editbox = driver.findElement(By.id("twotabsearchtextbox"));
+        //highlight the element
+        utils.highLightElement1(driver, srch_editbox);
+        //type the value in search editbox
+        utils.setAttribute(srch_editbox, "value", "headphones");
+        //Press Enter key on the element
+        srch_editbox.sendKeys(Keys.ENTER);
 
-        // scroll for few pixels
-        JavascriptExecutor jsx = (JavascriptExecutor) driver;
-        // scrolldown
-        jsx.executeScript("window.scrollBy(0,3500)", "");
-        // takes screenshot of entire page
-        captureScreenshot("scrolldownusingJSExecutor");
-        Thread.sleep(2000);
-        // scrollUP
-        jsx.executeScript("window.scrollBy(0,-3000)", "");
-        // takes screenshot of entire page
-        captureScreenshot("scrollUPUsingJSExecutor");
-        Thread.sleep(2000);
-        //scroll until the element is visible
-        WebElement navBackToTop=driver.findElement(By.id("navBackToTop"));
-        jsx.executeScript("arguments[0].scrollIntoView(true);", navBackToTop);
-        captureScreenshot("scrollForNavbackToTopElmnt");
-        Thread.sleep(2000);
-        //click on navBackToTop button
-        navBackToTop.click();
-
-
-        //scroll based on Keys Enum
-        for(int i=1;i<=10;i++) {
-            driver.findElement(By.tagName("body")).sendKeys(Keys.DOWN);
-
-        }
-        captureScreenshot("scrollDOWNUsingKEYSDOWNKey");
-        Thread.sleep(2000);
-        //scrollup using key UP
-        for(int i=1;i<=10;i++) {
-            driver.findElement(By.tagName("body")).sendKeys(Keys.UP);
-
-        }
-        captureScreenshot("scrollUPUsingKEYSUPKey");
-        Thread.sleep(2000);
-
-        //take a screemshot of amazon logo
-        WebElement amaonlogo=driver.findElement(By.cssSelector("a#nav-logo-sprites"));
-        captureScreenshot(amaonlogo, "AmazonLogoScreenshot");
-}
-
+        //press PAGEDOWN from keywboard
+        act.sendKeys(Keys.PAGE_DOWN).perform();
+        Thread.sleep(3000);
+        act.sendKeys(Keys.PAGE_UP).perform();
+        Thread.sleep(5000);
+    }
 
     @AfterClass(alwaysRun = true)
     public void tearDown(){
