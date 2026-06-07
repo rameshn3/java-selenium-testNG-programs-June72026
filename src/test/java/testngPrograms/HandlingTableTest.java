@@ -46,6 +46,7 @@ public class HandlingTableTest {
     public void setupTest() {
         //open the herokuapp application
         driver.get("https://the-internet.herokuapp.com/");
+        //waiting fo the pag title
         wait.until(ExpectedConditions.titleContains("The Internet"));
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("h1.heading")));
         String headerTxt = driver.findElement(By.cssSelector("h1.heading")).getText();
