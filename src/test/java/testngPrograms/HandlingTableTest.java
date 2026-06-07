@@ -44,6 +44,7 @@ public class HandlingTableTest {
 
     @BeforeMethod
     public void setupTest() {
+        //open the herokuapp application
         driver.get("https://the-internet.herokuapp.com/");
         wait.until(ExpectedConditions.titleContains("The Internet"));
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("h1.heading")));

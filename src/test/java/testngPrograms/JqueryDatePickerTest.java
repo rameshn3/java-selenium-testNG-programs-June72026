@@ -41,12 +41,18 @@ public class JqueryDatePickerTest {
         wait = new WebDriverWait(driver,Duration.ofMillis(30000));
 
     }
+
     @AfterClass(alwaysRun = true)
     public void tearDown(){
         if(driver!=null){
             driver.quit();
         }
     }
+
+    /**
+     * ths is used to select the date from datepicker calendar
+     * @throws InterruptedException
+     */
     @Test
     public void dateSelectionTest() throws InterruptedException {
 
